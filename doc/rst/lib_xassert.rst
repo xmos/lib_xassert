@@ -9,8 +9,20 @@ Introduction
 
 This library provides a lightweight and flexible replacement for the standard C header ``assert.h``.
 
-The assertions in this library can be enabled/disabled and configured as to how much information
-they show. This configuration can be per `xassert unit` (i.e. for sets of files).
+``lib_xassert`` lets an application choose which checks it carries. Source files can be
+grouped into an `xassert unit`, typically one per library or subsystem, and assertions and
+their debug messages can be enabled or disabled for each unit. For example, you can:
+
+* keep a library's assertions enabled while integrating it, without enabling every other
+  library's checks;
+* turn on assertion messages only in the unit you are debugging;
+* disable checks in a time-critical unit while leaving them on elsewhere.
+
+A library that sets its own unit gives its users this control without source changes.
+
+The library also provides ``unreachable()`` for paths a correct program never takes,
+``fail()`` for failures that must trap in every build, and timing assertions that check
+a block or loop meets its time limit.
 
 ``lib_xassert`` is intended to be used with the `XCommon CMake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_
 , the `XMOS` application build and dependency management system.
@@ -37,12 +49,12 @@ If assertions are enabled and the expression in the assertion is false then a tr
 The same check is available through the ``xassert()`` macro. By default, the library also defines
 ``assert()`` if it has not already been defined by another header.
 
-If a source file uses both ``<assert.h>`` and ``<xassert.h>``, use ``xassert()``
-for library checks. Set ``XASSERT_DISABLE_ASSERT_DEF=1`` to prevent
-``xassert.h`` from defining ``assert()``. The two names then have separate
-controls: ``NDEBUG`` controls standard ``assert()``, and the settings below
-control ``xassert()``. In XTC Tools 15.3.1, ``<assert.h>`` redefines ``assert()``
-when included after ``<xassert.h>``.
+If a source file includes both ``<assert.h>`` and ``<xassert.h>``, ``assert()``
+is the standard one, whichever header is included first. Use ``xassert()`` for
+this library's checks in such files. The two names have separate controls:
+``NDEBUG`` controls standard ``assert()``, and the settings below control
+``xassert()``. Set ``XASSERT_DISABLE_ASSERT_DEF=1`` to stop ``xassert.h``
+defining ``assert()`` at all.
 
 Ordinary and timing assertions are controlled independently. Disabling ordinary assertions
 removes ``assert()`` (when defined by this library) and ``xassert()`` checks without disabling
@@ -201,9 +213,9 @@ Controlling assertions
 
 Assertions can be enabled/disabled via command line options to your application build.
 The following defines can be set by using the ``-D`` option to the compiler.
-With XCommon CMake, the application can also supply ``xassert_conf.h`` for
-assertion settings or ``debug_conf.h`` for shared diagnostic settings. Put
-these optional headers in an application include directory.
+With XCommon CMake, the application can instead put these defines in an
+optional header named ``xassert_conf.h``, placed in an application include
+directory.
 
 For example, the following in your application ``CMakeLists.txt`` enables debug messages and
 includes the file name and line number::

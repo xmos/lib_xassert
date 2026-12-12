@@ -18,8 +18,9 @@ Summary
 
 This library provides a lightweight and flexible replacement for the standard C header ``assert.h``.
 
-The assertions in this library can be enabled or disabled and configured to control how much information
-they show. This configuration can be per `xassert unit` (i.e. for sets of files).
+``lib_xassert`` lets an application choose which checks it carries. Source files can be
+grouped into an `xassert unit`, typically one per library or subsystem, and assertions and
+their debug messages can be enabled or disabled for each unit.
 
 ********
 Features
