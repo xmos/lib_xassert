@@ -9,8 +9,20 @@ Introduction
 
 This library provides a lightweight and flexible replacement for the standard C header ``assert.h``.
 
-The assertions in this library can be enabled/disabled and configured as to how much information
-they show. This configuration can be per `xassert unit` (i.e. for sets of files).
+``lib_xassert`` lets an application choose which checks it carries. Source files can be
+grouped into an `xassert unit`, typically one per library or subsystem, and assertions and
+their debug messages can be enabled or disabled for each unit. For example, you can:
+
+* keep a library's assertions enabled while integrating it, without enabling every other
+  library's checks;
+* turn on assertion messages only in the unit you are debugging;
+* disable checks in a time-critical unit while leaving them on elsewhere.
+
+A library that sets its own unit gives its users this control without source changes.
+
+The library also provides ``unreachable()`` for paths a correct program never takes,
+``fail()`` for failures that must trap in every build, and timing assertions that check
+a block or loop meets its time limit.
 
 ``lib_xassert`` is intended to be used with the `XCommon CMake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_
 , the `XMOS` application build and dependency management system.
@@ -36,6 +48,13 @@ Optionally a debug message can be added with the ``msg`` macro::
 If assertions are enabled and the expression in the assertion is false then a trap will occur.
 The same check is available through the ``xassert()`` macro. By default, the library also defines
 ``assert()`` if it has not already been defined by another header.
+
+If a source file includes both ``<assert.h>`` and ``<xassert.h>``, ``assert()``
+is the standard one, whichever header is included first. Use ``xassert()`` for
+this library's checks in such files. The two names have separate controls:
+``NDEBUG`` controls standard ``assert()``, and the settings below control
+``xassert()``. Set ``XASSERT_DISABLE_ASSERT_DEF=1`` to stop ``xassert.h``
+defining ``assert()`` at all.
 
 Ordinary and timing assertions are controlled independently. Disabling ordinary assertions
 removes ``assert()`` (when defined by this library) and ``xassert()`` checks without disabling
@@ -84,6 +103,11 @@ A failure can be indicated with the ``fail`` macro e.g.::
 A fail will always cause a trap if executed. A failure differs from unreachable in that an
 unreachable macro should never execute in a correct program whereas a fail could happen in
 catastrophic circumstances even if the program is correct.
+
+Use ``xassert()`` to check an internal invariant and ``unreachable()`` for a
+path that cannot occur in a correct program. Validate external input and
+handle expected runtime failures with ordinary control flow. Use ``fail()``
+when the application's failure policy calls for an unconditional trap.
 
 ******
 Timing
@@ -189,6 +213,10 @@ Controlling assertions
 
 Assertions can be enabled/disabled via command line options to your application build.
 The following defines can be set by using the ``-D`` option to the compiler.
+With XCommon CMake, the application can instead put these defines in an
+optional header named ``xassert_conf.h``, placed in an application include
+directory.
+
 For example, the following in your application ``CMakeLists.txt`` enables debug messages and
 includes the file name and line number::
 
@@ -254,6 +282,7 @@ XASSERT_MAX_TIMING_BLOCKS
 If ``XASSERT_UNIT`` is defined when ``xassert.h`` is included then all the
 assertions in that file belong to that unit. Assertions can then be
 controlled per debug unit. The mechanism is similar to that used in ``lib_logging``.
+If no unit is specified, the default is ``APPLICATION``.
 
 Per-unit enable and disable overrides take effect when set to 1. Setting a per-unit enable
 macro to 0 does not force the feature off; it falls back to the global setting. For example,
@@ -352,8 +381,7 @@ the five C examples for VX::
 ``XASSERT_BUILD_XC_EXAMPLES`` defaults to ``ON``. Set it to ``OFF`` for VX because XC sources
 cannot be compiled for that target. Each application writes its executable into its own ``bin``
 directory, so building for another target replaces the corresponding binaries. Rebuild for the
-desired target before running an example. The ``app_unreachable`` directory currently produces
-an executable named ``app_upreachable.xe``.
+desired target before running an example.
 
 Running an example
 ==================
