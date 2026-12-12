@@ -1,6 +1,12 @@
 lib_xassert change log
 ======================
 
+5.1.1
+-----
+
+  * CHANGED: Documentation explains what xassert units are for, use alongside
+    ``assert.h`` and the optional ``xassert_conf.h`` header.
+
 5.1.0
 -----
 

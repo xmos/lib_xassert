@@ -5,7 +5,7 @@ lib_xassert: Assertions library
 ###############################
 
 :vendor: XMOS
-:version: 5.1.0
+:version: 5.1.1
 :scope: General Use
 :description: Lightweight assertions library
 :category: General purpose
