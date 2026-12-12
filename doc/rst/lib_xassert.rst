@@ -37,6 +37,13 @@ If assertions are enabled and the expression in the assertion is false then a tr
 The same check is available through the ``xassert()`` macro. By default, the library also defines
 ``assert()`` if it has not already been defined by another header.
 
+If a source file uses both ``<assert.h>`` and ``<xassert.h>``, use ``xassert()``
+for library checks. Set ``XASSERT_DISABLE_ASSERT_DEF=1`` to prevent
+``xassert.h`` from defining ``assert()``. The two names then have separate
+controls: ``NDEBUG`` controls standard ``assert()``, and the settings below
+control ``xassert()``. In XTC Tools 15.3.1, ``<assert.h>`` redefines ``assert()``
+when included after ``<xassert.h>``.
+
 Ordinary and timing assertions are controlled independently. Disabling ordinary assertions
 removes ``assert()`` (when defined by this library) and ``xassert()`` checks without disabling
 timing assertions. Disabling timing assertions does not disable ordinary assertions. See
@@ -84,6 +91,11 @@ A failure can be indicated with the ``fail`` macro e.g.::
 A fail will always cause a trap if executed. A failure differs from unreachable in that an
 unreachable macro should never execute in a correct program whereas a fail could happen in
 catastrophic circumstances even if the program is correct.
+
+Use ``xassert()`` to check an internal invariant and ``unreachable()`` for a
+path that cannot occur in a correct program. Validate external input and
+handle expected runtime failures with ordinary control flow. Use ``fail()``
+when the application's failure policy calls for an unconditional trap.
 
 ******
 Timing
@@ -189,6 +201,10 @@ Controlling assertions
 
 Assertions can be enabled/disabled via command line options to your application build.
 The following defines can be set by using the ``-D`` option to the compiler.
+With XCommon CMake, the application can also supply ``xassert_conf.h`` for
+assertion settings or ``debug_conf.h`` for shared diagnostic settings. Put
+these optional headers in an application include directory.
+
 For example, the following in your application ``CMakeLists.txt`` enables debug messages and
 includes the file name and line number::
 
@@ -254,6 +270,7 @@ XASSERT_MAX_TIMING_BLOCKS
 If ``XASSERT_UNIT`` is defined when ``xassert.h`` is included then all the
 assertions in that file belong to that unit. Assertions can then be
 controlled per debug unit. The mechanism is similar to that used in ``lib_logging``.
+If no unit is specified, the default is ``APPLICATION``.
 
 Per-unit enable and disable overrides take effect when set to 1. Setting a per-unit enable
 macro to 0 does not force the feature off; it falls back to the global setting. For example,
@@ -352,8 +369,7 @@ the five C examples for VX::
 ``XASSERT_BUILD_XC_EXAMPLES`` defaults to ``ON``. Set it to ``OFF`` for VX because XC sources
 cannot be compiled for that target. Each application writes its executable into its own ``bin``
 directory, so building for another target replaces the corresponding binaries. Rebuild for the
-desired target before running an example. The ``app_unreachable`` directory currently produces
-an executable named ``app_upreachable.xe``.
+desired target before running an example.
 
 Running an example
 ==================
