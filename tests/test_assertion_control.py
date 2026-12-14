@@ -43,9 +43,9 @@ def test_assertion_control(
         expected.append("CONTINUED")
     expected.append("Unhandled exception: ECALL, data: 0x00000000")
     tester = testers.ComparisonTester(expected, regexp=False)
-    result = Pyxsim.run_on_simulator_(
+    result = Pyxsim.run(
         binary,
-        tester=tester,
+        tester,
         capfd=capfd,
         simargs=["--max-cycles", "15000000"],
         timeout=30,
