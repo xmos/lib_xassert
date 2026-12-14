@@ -1,9 +1,11 @@
 # Copyright 2015-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
 from pathlib import Path
-import subprocess
-import pytest
 import re
+
+import pytest
+
+import Pyxsim
 
 test_path = Path(__file__).parent
 
@@ -34,14 +36,27 @@ def assert_expected_output(dut, expected_output):
     else:
         assert dut_norm == exp_norm
 
+
+class ExpectedOutput:
+    """Checker for Pyxsim.run(): the simulator's output against an .expect file."""
+
+    def __init__(self, expected_output):
+        self.expected_output = expected_output
+
+    def run(self, lines):
+        assert_expected_output("\n".join(lines), self.expected_output)
+        return True
+
+
 # Multi-configuration control tests have their own explicit matrix runner.
 @pytest.mark.parametrize("test_name", [b.stem for b in test_path.glob("*/bin/*.xe")])
-def test_xassert(test_name):
-    test_bin = [b for b in test_path.rglob(f"{test_name}.xe")][0]
-    expect_file = test_path / f"{test_name}.expect"
-    with open(expect_file, "r") as fp:
-        expected_output = fp.read()
-        cmd = ["xsim", test_bin]
-        ret = subprocess.run(cmd, capture_output=True, text=True)
-
-        assert_expected_output(ret.stdout, expected_output)
+def test_xassert(test_name, capfd):
+    test_bin = test_path / test_name / "bin" / f"{test_name}.xe"
+    expected_output = (test_path / f"{test_name}.expect").read_text()
+    assert Pyxsim.run(
+        test_bin,
+        ExpectedOutput(expected_output),
+        capfd=capfd,
+        simargs=["--max-cycles", "50000000"],
+        timeout=60,
+    )

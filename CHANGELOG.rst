@@ -6,6 +6,7 @@ lib_xassert change log
 
   * CHANGED: Documentation explains what xassert units are for, use alongside
     ``assert.h`` and the optional ``xassert_conf.h`` header.
+  * CHANGED: Tests run through Pyxsim from test_support.
 
 5.1.0
 -----
